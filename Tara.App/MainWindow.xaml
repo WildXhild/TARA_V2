@@ -1,0 +1,29 @@
+<Window x:Class="Tara.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="TARA — Reservation System" Height="720" Width="1100">
+
+    <Grid>
+        <TabControl xmlns:views="clr-namespace:Tara.App.Views">
+            <TabItem Header="Guest List">
+                <TextBlock Text="Guest List UI placeholder" VerticalAlignment="Center" HorizontalAlignment="Center" />
+            </TabItem>
+            <TabItem Header="Reservations">
+                <views:ReservationsView />
+            </TabItem>
+            <TabItem Header="Occupancy">
+                <views:OccupancyGridView />
+            </TabItem>
+            <TabItem Header="Admin">
+                <StackPanel Margin="12">
+                    <TextBlock Text="Reports" FontSize="16" FontWeight="Bold" />
+                    <Button Name="BtnExportGuestList" Content="Export Current Guest List (PDF)" Margin="4" Click="BtnExportGuestList_Click" Width="240" />
+                    <Button Name="BtnExportDailyOccupancy" Content="Export Daily Expected Occupancy (PDF)" Margin="4" Click="BtnExportDailyOccupancy_Click" Width="300" />
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
