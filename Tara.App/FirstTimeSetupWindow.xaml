@@ -1,0 +1,33 @@
+<Window x:Class="Tara.App.FirstTimeSetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Initial Setup" Height="380" Width="520" WindowStartupLocation="CenterOwner">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Welcome — Initial Setup" FontWeight="Bold" FontSize="16" />
+
+        <StackPanel Grid.Row="1" Margin="0,12,0,12">
+            <TextBlock Text="Property name"/>
+            <TextBox Name="TxtProperty" Margin="0,6,0,8" />
+
+            <TextBlock Text="Admin username"/>
+            <TextBox Name="TxtAdminUser" Margin="0,6,0,8" />
+
+            <TextBlock Text="Admin password"/>
+            <PasswordBox Name="TxtAdminPass" Margin="0,6,0,8" />
+
+            <TextBlock Text="Default currency / pricing note"/>
+            <TextBox Name="TxtPricingNote" Margin="0,6,0,8" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Create" Width="100" Click="BtnCreate_Click" />
+            <Button Content="Cancel" Width="100" Margin="8,0,0,0" Click="BtnCancel_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

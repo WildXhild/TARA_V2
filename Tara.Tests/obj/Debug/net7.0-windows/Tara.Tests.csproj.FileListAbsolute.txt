@@ -132,3 +132,14 @@ C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\obj\Debug\net7.0-windows\refint\Tar
 C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\obj\Debug\net7.0-windows\Tara.Tests.pdb
 C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\obj\Debug\net7.0-windows\Tara.Tests.genruntimeconfig.cache
 C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\obj\Debug\net7.0-windows\ref\Tara.Tests.dll
+C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\bin\Debug\net7.0-windows\runtimes\win-x86\native\WebView2Loader.dll
+C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\bin\Debug\net7.0-windows\runtimes\win-x64\native\WebView2Loader.dll
+C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\bin\Debug\net7.0-windows\runtimes\win-arm64\native\WebView2Loader.dll
+C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\bin\Debug\net7.0-windows\Microsoft.Web.WebView2.Core.dll
+C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\bin\Debug\net7.0-windows\Microsoft.Web.WebView2.WinForms.dll
+C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\bin\Debug\net7.0-windows\Microsoft.Web.WebView2.Wpf.dll
+C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\bin\Debug\net7.0-windows\FlaUI.Core.dll
+C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\bin\Debug\net7.0-windows\FlaUI.UIA3.dll
+C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\bin\Debug\net7.0-windows\Interop.UIAutomationClient.dll
+C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\bin\Debug\net7.0-windows\System.Management.dll
+C:\Users\SHARBET\Desktop\TARA\src\Tara.Tests\bin\Debug\net7.0-windows\runtimes\win\lib\netcoreapp2.0\System.Management.dll

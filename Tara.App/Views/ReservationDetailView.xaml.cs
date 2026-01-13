@@ -9,62 +9,47 @@ namespace Tara.App.Views
 {
     public partial class ReservationDetailView : UserControl
     {
-        private readonly ISqliteRepository _repo;
-        private Reservation _reservation;
-
         public ReservationDetailView(ISqliteRepository repo, Reservation reservation)
         {
             InitializeComponent();
-            _repo = repo;
-            _reservation = reservation;
-            Render();
-        }
-
-        private void Render()
-        {
-            TxtId.Text = _reservation.Id.ToString();
-            var room = _repo.GetRoomById(_reservation.RoomId);
-            var guest = _repo.GetGuest(_reservation.GuestId);
-            TxtRoom.Text = room?.Number ?? _reservation.RoomId.ToString();
-            TxtGuest.Text = guest?.FullName ?? _reservation.GuestId.ToString();
-            TxtDates.Text = $"{_reservation.CheckIn:d} - {_reservation.CheckOut:d}";
-            TxtStatus.Text = _reservation.Status.ToString();
+            DataContext = new ViewModels.ReservationDetailViewModel(repo, reservation);
         }
 
         private void BtnCheckIn_Click(object sender, RoutedEventArgs e)
         {
-            _reservation.Status = ReservationStatus.CheckedIn;
-            _repo.UpdateReservation(_reservation);
-            Render();
-        }
-
-        private void BtnCheckOut_Click(object sender, RoutedEventArgs e)
-        {
-            _reservation.Status = ReservationStatus.CheckedOut;
-            _repo.UpdateReservation(_reservation);
-            Render();
-        }
-
-        private void BtnCancel_Click(object sender, RoutedEventArgs e)
-        {
-            _reservation.Status = ReservationStatus.Cancelled;
-            _repo.UpdateReservation(_reservation);
-            Render();
-        }
-
-        private void BtnAddPayment_Click(object sender, RoutedEventArgs e)
-        {
-            if (decimal.TryParse(TxtAdvance.Text, NumberStyles.Number, CultureInfo.InvariantCulture, out var amt))
+            if (DataContext is not ViewModels.ReservationDetailViewModel vm) return;
+            try
             {
-                _repo.AddAdvancePayment(_reservation.Id, amt);
-                _reservation.IsGuaranteed = true;
-                _repo.UpdateReservation(_reservation);
-                TxtStatus.Text = "Payment recorded and reservation guaranteed.";
-                Render();
+                var curOut = DateTime.Today.AddDays(1);
+                // try to parse dates from VM Dates if available
+                var parts = vm.Dates?.Split('-');
+                if (parts != null && parts.Length >= 2)
+                {
+                    if (DateTime.TryParse(parts[1], out var dt)) curOut = dt;
+                }
+
+                var dlg = new ConfirmCheckoutWindow(vm.CheckInDate, curOut) { Owner = Application.Current?.MainWindow };
+                var ok = dlg.ShowDialog();
+                if (ok == true)
+                {
+                    vm.SetCheckOut(dlg.SelectedCheckOut);
+                    if (vm.CheckInCommand.CanExecute(null))
+                    {
+                        vm.CheckInCommand.Execute(null);
+                        // show receipt
+                        var repo = (Application.Current?.MainWindow as MainWindow)?.Repository;
+                        var res = repo?.GetReservation(vm.Id);
+                        if (repo != null && res != null)
+                        {
+                            var rcpt = new CheckInReceiptWindow(repo, res) { Owner = Application.Current?.MainWindow };
+                            rcpt.ShowDialog();
+                        }
+                    }
+                }
             }
-            else
+            catch (Exception ex)
             {
-                TxtStatus.Text = "Invalid amount.";
+                MessageBox.Show($"Check-in failed: {ex.Message}");
             }
         }
     }

@@ -3,9 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Tara.App.Controls"
              mc:Ignorable="d"
              Height="Auto" Width="Auto">
-    <Grid Margin="6" Loaded="UserControl_Loaded">
+    <Grid Margin="6">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -14,25 +15,69 @@
         <StackPanel Orientation="Vertical" Grid.Row="0">
             <TextBlock Text="Create Reservation" FontWeight="Bold" FontSize="14" />
             <StackPanel Orientation="Horizontal" Margin="4">
-                <TextBlock Text="Room:" Width="80" VerticalAlignment="Center" />
-                <ComboBox Name="CbRooms" Width="140" DisplayMemberPath="Number" SelectedValuePath="Id" />
-                <TextBlock Text="Guest:" Width="80" Margin="8,0,0,0" VerticalAlignment="Center" />
-                <ComboBox Name="CbGuests" Width="200" DisplayMemberPath="FullName" SelectedValuePath="Id" />
+                <TextBlock Text="Room(s):" Width="80" VerticalAlignment="Center" />
+                <ComboBox x:Name="CbRooms" AutomationProperties.AutomationId="RoomsCombo" ItemsSource="{Binding Rooms}" Width="140" DisplayMemberPath="Number" SelectedValuePath="Id" SelectedValue="{Binding SelectedRoomId, Mode=TwoWay}" />
+                <TextBlock Text="or Rooms CSV:" Width="90" Margin="8,0,0,0" VerticalAlignment="Center" />
+                <TextBox x:Name="TbRoomsCsv" AutomationProperties.AutomationId="RoomsCsv" Width="200" Text="{Binding RoomsCsv, Mode=TwoWay}" ToolTip="Enter room numbers comma-separated, e.g. 101,102" />
+                <TextBlock Text="Guest:" Width="60" Margin="8,0,0,0" VerticalAlignment="Center" />
+                <ComboBox x:Name="CbGuests" AutomationProperties.AutomationId="GuestCombo" ItemsSource="{Binding FilteredGuests}" Width="200" SelectedValuePath="Id" SelectedValue="{Binding SelectedGuestId, Mode=TwoWay}" IsEditable="True" Text="{Binding GuestSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsTextSearchEnabled="False">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <local:HighlightedTextBlock Text="{Binding FullName}" Highlight="{Binding DataContext.GuestSearchText, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="4">
+                <TextBlock Text="Guest Name:" Width="80" VerticalAlignment="Center" />
+                <TextBox x:Name="TbGuestName" AutomationProperties.AutomationId="GuestName" Width="200" Text="{Binding GuestName, Mode=TwoWay}" />
+                <TextBlock Text="Phone:" Width="60" Margin="8,0,0,0" VerticalAlignment="Center" />
+                <TextBox x:Name="TbGuestPhone" AutomationProperties.AutomationId="GuestPhone" Width="140" Text="{Binding GuestPhone, Mode=TwoWay}" />
+                <TextBlock Text="Address:" Width="60" Margin="8,0,0,0" VerticalAlignment="Center" />
+                <TextBox x:Name="TbGuestAddress" AutomationProperties.AutomationId="GuestAddress" Width="200" Text="{Binding GuestAddress, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="4">
+                <TextBlock Text="Discount %:" Width="80" VerticalAlignment="Center" />
+                <TextBox x:Name="TbDiscount" AutomationProperties.AutomationId="DiscountValue" Width="80" Text="{Binding DiscountValue, Mode=TwoWay}" />
+                <TextBlock Text="Type:" Width="40" Margin="8,0,0,0" VerticalAlignment="Center" />
+                <TextBox x:Name="TbDiscountType" AutomationProperties.AutomationId="DiscountType" Width="140" Text="{Binding DiscountType, Mode=TwoWay}" />
+                <CheckBox x:Name="CbBreakfast" AutomationProperties.AutomationId="BreakfastInclusive" IsChecked="{Binding BreakfastInclusive, Mode=TwoWay}" Content="Breakfast incl." Margin="12,0,0,0" />
+                <TextBlock Text="VIP Host:" Width="70" Margin="8,0,0,0" VerticalAlignment="Center" />
+                <TextBox x:Name="TbVipHost" AutomationProperties.AutomationId="VipHost" Width="140" Text="{Binding VipHost, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="4">
+                <TextBlock Text="Guest Type:" Width="80" VerticalAlignment="Center" />
+                <ComboBox x:Name="CbGuestType" AutomationProperties.AutomationId="GuestType" Width="140" SelectedValuePath="Content" SelectedValue="{Binding GuestType, Mode=TwoWay}">
+                    <ComboBoxItem>postpaid</ComboBoxItem>
+                    <ComboBoxItem>prepaid</ComboBoxItem>
+                </ComboBox>
+                <TextBlock Text="Payment Method:" Width="110" Margin="8,0,0,0" VerticalAlignment="Center" />
+                <ComboBox x:Name="CbPayment" AutomationProperties.AutomationId="PaymentMethod" Width="140" SelectedValuePath="Content" SelectedValue="{Binding PaymentMethod, Mode=TwoWay}">
+                    <ComboBoxItem>Cash</ComboBoxItem>
+                    <ComboBoxItem>Card</ComboBoxItem>
+                    <ComboBoxItem>Transfer</ComboBoxItem>
+                </ComboBox>
+                <TextBlock Text="Reserved By:" Width="80" Margin="8,0,0,0" VerticalAlignment="Center" />
+                <TextBox x:Name="TbReservedBy" AutomationProperties.AutomationId="ReservedBy" Width="140" Text="{Binding ReservedBy, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="4">
+                <TextBlock Text="Comment:" Width="80" VerticalAlignment="Center" />
+                <TextBox x:Name="TbComment" AutomationProperties.AutomationId="Comment" Width="600" Text="{Binding Comment, Mode=TwoWay}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="4">
                 <TextBlock Text="CheckIn:" Width="80" VerticalAlignment="Center" />
-                <DatePicker Name="DpCheckIn" />
+                <DatePicker x:Name="DpCheckIn" AutomationProperties.AutomationId="CheckIn" SelectedDate="{Binding CheckIn, Mode=TwoWay}" />
                 <TextBlock Text="CheckOut:" Width="80" Margin="8,0,0,0" VerticalAlignment="Center" />
-                <DatePicker Name="DpCheckOut" />
+                <DatePicker x:Name="DpCheckOut" AutomationProperties.AutomationId="CheckOut" SelectedDate="{Binding CheckOut, Mode=TwoWay}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="4">
-                <CheckBox Name="ChkWalkIn" Content="Walk-in" />
-                <CheckBox Name="ChkGuaranteed" Content="Guaranteed" Margin="8,0,0,0" />
+                <CheckBox IsChecked="{Binding IsWalkIn, Mode=TwoWay}" Content="Walk-in" />
+                <CheckBox IsChecked="{Binding IsGuaranteed, Mode=TwoWay}" Content="Guaranteed" Margin="8,0,0,0" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="4">
-                <Button Content="Create" Click="BtnCreate_Click" Width="100" />
+                <Button x:Name="BtnCreate" AutomationProperties.AutomationId="CreateButton" Content="Create" Command="{Binding CreateCommand}" Width="100" />
             </StackPanel>
-            <TextBlock Name="TxtStatus" Foreground="Red" />
+            <TextBlock Text="{Binding StatusMessage}" Foreground="Red" />
         </StackPanel>
     </Grid>
 </UserControl>

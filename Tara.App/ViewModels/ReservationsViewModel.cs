@@ -18,6 +18,7 @@ namespace Tara.App.ViewModels
         {
             Repository = repo;
             Load();
+            try { Repository.ReservationsChanged += (s, e) => Load(); } catch { }
         }
 
         public void Load()

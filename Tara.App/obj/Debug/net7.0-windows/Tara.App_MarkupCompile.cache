@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET7_0;NETCOREAPP
 C:\Users\SHARBET\Desktop\TARA\src\Tara.App\App.xaml
-6355500620
-
-201984296620
-206546326161
-MainWindow.xaml;Views\CalendarBookingView.xaml;Views\OccupancyGridView.xaml;Views\ReservationCreateView.xaml;Views\ReservationDetailView.xaml;Views\ReservationsView.xaml;
+19217254829
+3-585516163
+36-1325070864
+209365026008
+ActivationWindow.xaml;Controls\HighlightedTextBlock.xaml;FirstTimeSetupWindow.xaml;MainWindow.xaml;SplashWindow.xaml;Views\AdminView.xaml;Views\CalendarBookingView.xaml;Views\CheckInReceiptWindow.xaml;Views\ConfirmCheckoutWindow.xaml;Views\ExpectancyView.xaml;Views\InvoicePreviewWindow.xaml;Views\LoginWindow.xaml;Views\OccupancyGridView.xaml;Views\ReportsView.xaml;Views\ReservationCreateView.xaml;Views\ReservationDetailView.xaml;Views\ReservationsView.xaml;Views\RoomsBoardView.xaml;Views\SummaryWindow.xaml;
 
 False
 

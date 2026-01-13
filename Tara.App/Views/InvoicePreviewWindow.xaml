@@ -1,0 +1,8 @@
+<Window x:Class="Tara.App.Views.InvoicePreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Invoice Preview" Height="700" Width="900">
+    <Grid>
+        <WebBrowser Name="Wb" />
+    </Grid>
+</Window>

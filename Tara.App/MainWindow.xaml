@@ -7,23 +7,34 @@
         Title="TARA — Reservation System" Height="720" Width="1100">
 
     <Grid>
-        <TabControl xmlns:views="clr-namespace:Tara.App.Views">
-            <TabItem Header="Guest List">
-                <TextBlock Text="Guest List UI placeholder" VerticalAlignment="Center" HorizontalAlignment="Center" />
-            </TabItem>
-            <TabItem Header="Reservations">
-                <views:ReservationsView />
-            </TabItem>
-            <TabItem Header="Occupancy">
-                <views:OccupancyGridView />
-            </TabItem>
-            <TabItem Header="Admin">
-                <StackPanel Margin="12">
-                    <TextBlock Text="Reports" FontSize="16" FontWeight="Bold" />
-                    <Button Name="BtnExportGuestList" Content="Export Current Guest List (PDF)" Margin="4" Click="BtnExportGuestList_Click" Width="240" />
-                    <Button Name="BtnExportDailyOccupancy" Content="Export Daily Expected Occupancy (PDF)" Margin="4" Click="BtnExportDailyOccupancy_Click" Width="300" />
-                </StackPanel>
-            </TabItem>
-        </TabControl>
+        <DockPanel LastChildFill="True">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="6" HorizontalAlignment="Left">
+                <Button Name="BtnReports" Content="Reports" Width="90" Margin="0,0,6,0" Click="BtnReports_Click" />
+            </StackPanel>
+
+            <TabControl x:Name="MainTabControl" xmlns:views="clr-namespace:Tara.App.Views" SelectedIndex="0">
+                <TabItem Header="Dashboard">
+                    <views:RoomsBoardView />
+                </TabItem>
+                <TabItem Header="Guest List">
+                    <TextBlock Text="Guest List UI placeholder" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                </TabItem>
+                <TabItem Header="Reservations">
+                    <views:ReservationsView />
+                </TabItem>
+                <TabItem x:Name="TabExpectancy" Header="Expectancy">
+                    <views:ExpectancyView />
+                </TabItem>
+                <TabItem Header="Occupancy">
+                    <views:OccupancyGridView />
+                </TabItem>
+                <TabItem x:Name="TabReports" Header="Reports">
+                    <views:ReportsView />
+                </TabItem>
+                <TabItem x:Name="TabAdmin" Header="Admin">
+                    <views:AdminView />
+                </TabItem>
+            </TabControl>
+        </DockPanel>
     </Grid>
 </Window>

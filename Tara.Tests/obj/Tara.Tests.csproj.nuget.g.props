@@ -21,5 +21,7 @@
   </ImportGroup>
   <PropertyGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
     <Pkgxunit_analyzers Condition=" '$(Pkgxunit_analyzers)' == '' ">C:\Users\SHARBET\.nuget\packages\xunit.analyzers\1.0.0</Pkgxunit_analyzers>
+    <PkgMicrosoft_Web_WebView2 Condition=" '$(PkgMicrosoft_Web_WebView2)' == '' ">C:\Users\SHARBET\.nuget\packages\microsoft.web.webview2\1.0.1343.22</PkgMicrosoft_Web_WebView2>
+    <PkgInterop_UIAutomationClient Condition=" '$(PkgInterop_UIAutomationClient)' == '' ">C:\Users\SHARBET\.nuget\packages\interop.uiautomationclient\10.18362.0</PkgInterop_UIAutomationClient>
   </PropertyGroup>
 </Project>

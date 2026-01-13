@@ -1,0 +1,26 @@
+<UserControl x:Class="Tara.App.Views.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+             Height="600" Width="800">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+            <ComboBox Name="CbReportType" Width="200" SelectedIndex="0" Margin="0,0,8,0">
+                <ComboBoxItem>Current Guest List</ComboBoxItem>
+                <ComboBoxItem>Daily Expected Occupancy</ComboBoxItem>
+            </ComboBox>
+            <DatePicker Name="DpDate" Visibility="Collapsed" Margin="0,0,8,0" />
+            <Button Name="BtnPreview" Content="Preview" Width="100" Click="BtnPreview_Click" Margin="0,0,8,0" />
+            <Button Name="BtnExport" Content="Export PDF" Width="100" Click="BtnExport_Click" />
+        </StackPanel>
+
+        <Border Grid.Row="1" BorderBrush="#FFCCCCCC" BorderThickness="1" Margin="0,8,0,0">
+            <wv2:WebView2 Name="WvPreview" />
+        </Border>
+    </Grid>
+</UserControl>

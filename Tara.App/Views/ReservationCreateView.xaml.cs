@@ -8,65 +8,49 @@ namespace Tara.App.Views
 {
     public partial class ReservationCreateView : UserControl
     {
-        private readonly ISqliteRepository _repo;
-
         public ReservationCreateView(ISqliteRepository repo)
         {
             InitializeComponent();
-            _repo = repo;
-        }
-
-        public ReservationCreateView(ISqliteRepository repo, DateTime checkIn, DateTime checkOut) : this(repo)
-        {
-            DpCheckIn.SelectedDate = checkIn;
-            DpCheckOut.SelectedDate = checkOut;
-        }
-
-        private void UserControl_Loaded(object sender, RoutedEventArgs e)
-        {
-            // populate rooms and guests
+            DataContext = new ViewModels.ReservationCreateViewModel(repo);
             try
             {
-                CbRooms.ItemsSource = _repo.GetRooms();
-                CbGuests.ItemsSource = _repo.GetGuests();
-                if (CbRooms.Items.Count > 0) CbRooms.SelectedIndex = 0;
-                if (CbGuests.Items.Count > 0) CbGuests.SelectedIndex = 0;
+                CbGuests.PreviewKeyDown += CbGuests_PreviewKeyDown;
             }
             catch { }
         }
 
-        private void BtnCreate_Click(object sender, RoutedEventArgs e)
+        public ReservationCreateView(ISqliteRepository repo, DateTime checkIn, DateTime checkOut) : this(repo)
         {
-            TxtStatus.Text = string.Empty;
+            if (DataContext is ViewModels.ReservationCreateViewModel vm)
+            {
+                vm.CheckIn = checkIn;
+                vm.CheckOut = checkOut;
+            }
+        }
+
+        private void CbGuests_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
             try
             {
-                if (!(CbRooms.SelectedValue is long roomId)) { TxtStatus.Text = "Select Room"; return; }
-                if (!(CbGuests.SelectedValue is long guestId)) { TxtStatus.Text = "Select Guest"; return; }
-                if (!DpCheckIn.SelectedDate.HasValue || !DpCheckOut.SelectedDate.HasValue) { TxtStatus.Text = "Select dates"; return; }
-                var cin = DpCheckIn.SelectedDate.Value.Date;
-                var cout = DpCheckOut.SelectedDate.Value.Date.AddDays(1); // treat checkout as exclusive
-                if (cout <= cin) { TxtStatus.Text = "CheckOut must be after CheckIn"; return; }
-
-                var r = new Reservation
+                if (DataContext is ViewModels.ReservationCreateViewModel vm)
                 {
-                    RoomId = roomId,
-                    GuestId = guestId,
-                    CheckIn = cin,
-                    CheckOut = cout,
-                    IsWalkIn = ChkWalkIn.IsChecked == true,
-                    IsGuaranteed = ChkGuaranteed.IsChecked == true,
-                    Status = ReservationStatus.Booked
-                };
-
-                if (_repo.HasClash(r)) { TxtStatus.Text = "Clash detected: room not available for these dates."; return; }
-
-                var id = _repo.CreateReservation(r);
-                TxtStatus.Text = $"Created reservation #{id}";
+                    if (e.Key == System.Windows.Input.Key.Enter)
+                    {
+                        if (!vm.SelectedGuestId.HasValue && vm.FilteredGuests.Count > 0)
+                        {
+                            vm.SelectedGuestId = vm.FilteredGuests[0].Id;
+                            vm.GuestSearchText = vm.FilteredGuests[0].FullName;
+                            CbGuests.IsDropDownOpen = false;
+                            e.Handled = true;
+                        }
+                    }
+                    else if (e.Key == System.Windows.Input.Key.Down)
+                    {
+                        CbGuests.IsDropDownOpen = true;
+                    }
+                }
             }
-            catch (Exception ex)
-            {
-                TxtStatus.Text = ex.Message;
-            }
+            catch { }
         }
     }
 }

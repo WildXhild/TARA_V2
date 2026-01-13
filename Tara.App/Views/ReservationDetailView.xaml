@@ -7,30 +7,30 @@
             <TextBlock Text="Reservation Details" FontWeight="Bold" FontSize="14" />
             <StackPanel Orientation="Horizontal" Margin="4">
                 <TextBlock Text="Id:" Width="80" />
-                <TextBlock Name="TxtId" />
+                <TextBlock Text="{Binding Id}" />
                 <TextBlock Text="Room:" Width="80" Margin="12,0,0,0" />
-                <TextBlock Name="TxtRoom" />
+                <TextBlock Text="{Binding Room}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="4">
                 <TextBlock Text="Guest:" Width="80" />
-                <TextBlock Name="TxtGuest" />
+                <TextBlock Text="{Binding Guest}" />
                 <TextBlock Text="Dates:" Width="80" Margin="12,0,0,0" />
-                <TextBlock Name="TxtDates" />
+                <TextBlock Text="{Binding Dates}" />
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Margin="4">
-                <Button Content="Check In" Click="BtnCheckIn_Click" Width="100" Margin="2" />
-                <Button Content="Check Out" Click="BtnCheckOut_Click" Width="100" Margin="2" />
-                <Button Content="Cancel" Click="BtnCancel_Click" Width="100" Margin="2" />
+                <Button Content="Check In" Width="100" Margin="2" Click="BtnCheckIn_Click" />
+                <Button Content="Check Out" Command="{Binding CheckOutCommand}" Width="100" Margin="2" />
+                <Button Content="Cancel" Command="{Binding CancelCommand}" Width="100" Margin="2" />
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Margin="4" VerticalAlignment="Center">
                 <TextBlock Text="Advance:" Width="80" VerticalAlignment="Center" />
-                <TextBox Name="TxtAdvance" Width="120" />
-                <Button Content="Add Payment" Click="BtnAddPayment_Click" Margin="6,0,0,0" />
+                <TextBox Name="TxtAdvance" Width="120" Text="" />
+                <Button Content="Add Payment" Command="{Binding AddPaymentCommand}" CommandParameter="{Binding Text, ElementName=TxtAdvance}" Margin="6,0,0,0" />
             </StackPanel>
 
-            <TextBlock Name="TxtStatus" Foreground="Red" />
+            <TextBlock Text="{Binding StatusMessage}" Foreground="Red" />
         </StackPanel>
     </Grid>
 </UserControl>
