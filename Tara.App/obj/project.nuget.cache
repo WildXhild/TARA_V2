@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "rErOY53R0rlsCicr0nOGrdW3l2LmuCg/5hY95GjLKhDpKlBGK4cCMeyTsgxskb2lgsENfiVZATIzguVR3MkLxA==",
+  "dgSpecHash": "m9tIxZBm2SrFvKb7ieo9bMr8a2WunIRDe15Cfh0+5Uns5ojBic0/rJi1S1f0CIj7ouBSHsdceIWeM3kz903RUw==",
   "success": true,
-  "projectFilePath": "C:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj",
+  "projectFilePath": "c:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\SHARBET\\.nuget\\packages\\microsoft.data.sqlite\\7.0.0\\microsoft.data.sqlite.7.0.0.nupkg.sha512",
     "C:\\Users\\SHARBET\\.nuget\\packages\\microsoft.data.sqlite.core\\7.0.0\\microsoft.data.sqlite.core.7.0.0.nupkg.sha512",

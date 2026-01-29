@@ -319,29 +319,78 @@ WHERE RoomId = $room
             cmd2.Parameters.AddWithValue("$rid", reservationId);
             cmd2.ExecuteNonQuery();
 
-            // Add to city ledger as credit/payment
+            // Add to city ledger as credit/payment (include username for audit)
+            var user = GetAppSetting("CurrentUser") ?? string.Empty;
             using var cmd3 = conn.CreateCommand();
             cmd3.Transaction = tx;
-            cmd3.CommandText = "INSERT INTO city_ledger (Description, Amount, TransactionDate, ReservationId) VALUES ($desc, $amt, $td, $rid)";
+            cmd3.CommandText = "INSERT INTO city_ledger (Description, Amount, TransactionDate, ReservationId, Username) VALUES ($desc, $amt, $td, $rid, $user)";
             cmd3.Parameters.AddWithValue("$desc", "Advance payment");
             cmd3.Parameters.AddWithValue("$amt", (double)amount);
             cmd3.Parameters.AddWithValue("$td", DateTime.UtcNow.ToString("o"));
             cmd3.Parameters.AddWithValue("$rid", reservationId);
+            cmd3.Parameters.AddWithValue("$user", user);
             cmd3.ExecuteNonQuery();
+
+            // Add an audit entry for the payment
+            try { AddAuditEntry(reservationId, $"Advance payment recorded: {amount}", DateTime.UtcNow, user); } catch { }
 
             tx.Commit();
         }
 
-        public void AddCityLedgerEntry(long reservationId, string description, decimal amount, DateTime? transactionDate = null)
+        public void AddCityLedgerEntry(long reservationId, string description, decimal amount, DateTime? transactionDate = null, long? guestId = null)
         {
             using var conn = GetConnection();
             conn.Open();
             using var cmd = conn.CreateCommand();
-            cmd.CommandText = "INSERT INTO city_ledger (Description, Amount, TransactionDate, ReservationId) VALUES ($desc, $amt, $td, $rid)";
-            cmd.Parameters.AddWithValue("$desc", description ?? string.Empty);
-            cmd.Parameters.AddWithValue("$amt", (double)amount);
-            cmd.Parameters.AddWithValue("$td", (transactionDate ?? DateTime.UtcNow).ToString("o"));
+            var user = GetAppSetting("CurrentUser") ?? string.Empty;
+            // include GuestId column when present
+            if (guestId.HasValue)
+            {
+                cmd.CommandText = "INSERT INTO city_ledger (Description, Amount, TransactionDate, ReservationId, GuestId, Username) VALUES ($desc, $amt, $td, $rid, $gid, $user)";
+                cmd.Parameters.AddWithValue("$desc", description ?? string.Empty);
+                cmd.Parameters.AddWithValue("$amt", (double)amount);
+                cmd.Parameters.AddWithValue("$td", (transactionDate ?? DateTime.UtcNow).ToString("o"));
+                cmd.Parameters.AddWithValue("$rid", reservationId);
+                cmd.Parameters.AddWithValue("$gid", guestId.Value);
+                cmd.Parameters.AddWithValue("$user", user);
+            }
+            else
+            {
+                cmd.CommandText = "INSERT INTO city_ledger (Description, Amount, TransactionDate, ReservationId, Username) VALUES ($desc, $amt, $td, $rid, $user)";
+                cmd.Parameters.AddWithValue("$desc", description ?? string.Empty);
+                cmd.Parameters.AddWithValue("$amt", (double)amount);
+                cmd.Parameters.AddWithValue("$td", (transactionDate ?? DateTime.UtcNow).ToString("o"));
+                cmd.Parameters.AddWithValue("$rid", reservationId);
+                cmd.Parameters.AddWithValue("$user", user);
+            }
+            cmd.ExecuteNonQuery();
+            try { AddAuditEntry(reservationId, $"City ledger entry: {description} {amount}", transactionDate ?? DateTime.UtcNow, user); } catch { }
+        }
+
+        public void AddAuditEntry(long reservationId, string message, DateTime? createdOn = null, string? username = null)
+        {
+            using var conn = GetConnection();
+            conn.Open();
+            // ensure audit_log table exists (with Username)
+            using (var cmdInit = conn.CreateCommand())
+            {
+                cmdInit.CommandText = @"CREATE TABLE IF NOT EXISTS audit_log (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ReservationId INTEGER,
+    Message TEXT,
+    CreatedOn TEXT,
+    Username TEXT
+);";
+                cmdInit.ExecuteNonQuery();
+            }
+
+            using var cmd = conn.CreateCommand();
+            var user = username ?? GetAppSetting("CurrentUser") ?? string.Empty;
+            cmd.CommandText = "INSERT INTO audit_log (ReservationId, Message, CreatedOn, Username) VALUES ($rid, $msg, $co, $user)";
             cmd.Parameters.AddWithValue("$rid", reservationId);
+            cmd.Parameters.AddWithValue("$msg", message ?? string.Empty);
+            cmd.Parameters.AddWithValue("$co", (createdOn ?? DateTime.UtcNow).ToString("o"));
+            cmd.Parameters.AddWithValue("$user", user);
             cmd.ExecuteNonQuery();
         }
 
@@ -355,6 +404,102 @@ WHERE RoomId = $room
             var obj = cmd.ExecuteScalar();
             if (obj == null || obj == DBNull.Value) return 0m;
             return Convert.ToDecimal((double)obj);
+        }
+
+        public System.Collections.Generic.IEnumerable<Models.AdvancePayment> GetAdvancePayments()
+        {
+            using var conn = GetConnection();
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT Id, ReservationId, Amount, PaidOn FROM advance_payments";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                yield return new Models.AdvancePayment
+                {
+                    Id = r.GetInt64(0),
+                    ReservationId = r.GetInt64(1),
+                    Amount = r.IsDBNull(2) ? 0m : Convert.ToDecimal(r.GetDouble(2)),
+                    PaidOn = r.IsDBNull(3) ? DateTime.MinValue : DateTime.Parse(r.GetString(3))
+                };
+            }
+        }
+
+        public System.Collections.Generic.IEnumerable<Models.AuditEntry> GetAuditEntries(long reservationId)
+        {
+            using var conn = GetConnection();
+            conn.Open();
+            using var cmdInit = conn.CreateCommand();
+            cmdInit.CommandText = @"CREATE TABLE IF NOT EXISTS audit_log (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ReservationId INTEGER,
+    Message TEXT,
+    CreatedOn TEXT,
+    Username TEXT
+);";
+            cmdInit.ExecuteNonQuery();
+
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT Id, ReservationId, Message, CreatedOn, Username FROM audit_log WHERE ReservationId=$rid ORDER BY datetime(CreatedOn) DESC";
+            cmd.Parameters.AddWithValue("$rid", reservationId);
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                yield return new Models.AuditEntry
+                {
+                    Id = r.GetInt64(0),
+                    ReservationId = r.GetInt64(1),
+                    Message = r.IsDBNull(2) ? string.Empty : r.GetString(2),
+                    CreatedOn = r.IsDBNull(3) ? DateTime.MinValue : DateTime.Parse(r.GetString(3)),
+                    Username = r.IsDBNull(4) ? null : r.GetString(4)
+                };
+            }
+        }
+
+        public System.Collections.Generic.IEnumerable<Models.CityLedgerEntry> GetCityLedgerEntries(long reservationId)
+        {
+            using var conn = GetConnection();
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT Id, Description, Amount, TransactionDate, ReservationId, Username FROM city_ledger WHERE ReservationId=$rid ORDER BY datetime(TransactionDate) DESC";
+            cmd.Parameters.AddWithValue("$rid", reservationId);
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                yield return new Models.CityLedgerEntry
+                {
+                    Id = r.GetInt64(0),
+                    Description = r.IsDBNull(1) ? null : r.GetString(1),
+                    Amount = r.IsDBNull(2) ? 0m : Convert.ToDecimal(r.GetDouble(2)),
+                    TransactionDate = r.IsDBNull(3) ? DateTime.MinValue : DateTime.Parse(r.GetString(3)),
+                    ReservationId = r.IsDBNull(4) ? 0L : r.GetInt64(4),
+                    GuestId = null,
+                    Username = r.IsDBNull(5) ? null : r.GetString(5)
+                };
+            }
+        }
+
+        public System.Collections.Generic.IEnumerable<Models.CityLedgerEntry> GetCityLedgerEntriesForGuest(long guestId)
+        {
+            using var conn = GetConnection();
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT Id, Description, Amount, TransactionDate, ReservationId, GuestId, Username FROM city_ledger WHERE GuestId=$gid ORDER BY datetime(TransactionDate) DESC";
+            cmd.Parameters.AddWithValue("$gid", guestId);
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                yield return new Models.CityLedgerEntry
+                {
+                    Id = r.GetInt64(0),
+                    Description = r.IsDBNull(1) ? null : r.GetString(1),
+                    Amount = r.IsDBNull(2) ? 0m : Convert.ToDecimal(r.GetDouble(2)),
+                    TransactionDate = r.IsDBNull(3) ? DateTime.MinValue : DateTime.Parse(r.GetString(3)),
+                    ReservationId = r.IsDBNull(4) ? 0L : r.GetInt64(4),
+                    GuestId = r.IsDBNull(5) ? null : (long?)r.GetInt64(5),
+                    Username = r.IsDBNull(6) ? null : r.GetString(6)
+                };
+            }
         }
 
         public string? GetPropertyName()
@@ -547,6 +692,85 @@ WHERE RoomId = $room
             }
             if (string.Equals(stored ?? string.Empty, hash ?? string.Empty, StringComparison.OrdinalIgnoreCase)) return role;
             return null;
+        }
+
+        public System.Collections.Generic.IEnumerable<Tara.App.Models.User> GetUsers()
+        {
+            using var conn = GetConnection();
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT Id, Username, Role FROM users";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                yield return new Tara.App.Models.User
+                {
+                    Id = r.GetInt64(0),
+                    Username = r.IsDBNull(1) ? string.Empty : r.GetString(1),
+                    Role = r.IsDBNull(2) ? null : r.GetString(2)
+                };
+            }
+        }
+
+        public long CreateUser(string username, string password, string? role = null)
+        {
+            using var conn = GetConnection();
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            var hash = string.Empty;
+            if (!string.IsNullOrEmpty(password))
+            {
+                using var sha = System.Security.Cryptography.SHA256.Create();
+                var b = System.Text.Encoding.UTF8.GetBytes(password);
+                var h = sha.ComputeHash(b);
+                hash = BitConverter.ToString(h).Replace("-", string.Empty);
+            }
+            cmd.CommandText = "INSERT INTO users (Username, Role, PasswordHash) VALUES ($u, $r, $p); SELECT last_insert_rowid();";
+            cmd.Parameters.AddWithValue("$u", username ?? string.Empty);
+            cmd.Parameters.AddWithValue("$r", role ?? string.Empty);
+            cmd.Parameters.AddWithValue("$p", hash ?? string.Empty);
+            var o = cmd.ExecuteScalar();
+            return o == null || o == DBNull.Value ? 0L : Convert.ToInt64(o);
+        }
+
+        public void UpdateUserRole(long userId, string? role)
+        {
+            using var conn = GetConnection();
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "UPDATE users SET Role=$r WHERE Id=$id";
+            cmd.Parameters.AddWithValue("$r", role ?? string.Empty);
+            cmd.Parameters.AddWithValue("$id", userId);
+            cmd.ExecuteNonQuery();
+        }
+
+        public void ResetUserPassword(long userId, string password)
+        {
+            using var conn = GetConnection();
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            var hash = string.Empty;
+            if (!string.IsNullOrEmpty(password))
+            {
+                using var sha = System.Security.Cryptography.SHA256.Create();
+                var b = System.Text.Encoding.UTF8.GetBytes(password);
+                var h = sha.ComputeHash(b);
+                hash = BitConverter.ToString(h).Replace("-", string.Empty);
+            }
+            cmd.CommandText = "UPDATE users SET PasswordHash=$p WHERE Id=$id";
+            cmd.Parameters.AddWithValue("$p", hash ?? string.Empty);
+            cmd.Parameters.AddWithValue("$id", userId);
+            cmd.ExecuteNonQuery();
+        }
+
+        public void DeleteUser(long userId)
+        {
+            using var conn = GetConnection();
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "DELETE FROM users WHERE Id=$id";
+            cmd.Parameters.AddWithValue("$id", userId);
+            cmd.ExecuteNonQuery();
         }
 
         public void ReplaceRoomsInCategory(long categoryId, string[] roomNumbers)

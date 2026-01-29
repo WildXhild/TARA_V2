@@ -3,6 +3,7 @@ using System.Text;
 using System.Windows;
 using Tara.App.Models;
 using Tara.App.Repositories;
+using Tara.App.Services;
 
 namespace Tara.App.Views
 {
@@ -22,13 +23,15 @@ namespace Tara.App.Views
                 var balance = total - paid;
 
                 var sb = new StringBuilder();
+                string prefCur = string.Empty;
+                try { prefCur = repo.GetAppSetting("PreferredCurrency") ?? string.Empty; } catch { prefCur = string.Empty; }
                 sb.AppendLine($"Reservation: #{reservation.Id}");
                 sb.AppendLine($"Guest Id: {reservation.GuestId}");
                 sb.AppendLine($"Room: {room?.Number ?? reservation.RoomId.ToString()}");
                 sb.AppendLine($"Dates: {reservation.CheckIn:d} - {reservation.CheckOut:d} ({nights} nights)");
-                sb.AppendLine($"Rate: {rate:C}  Total: {total:C}");
-                sb.AppendLine($"Paid (advance): {paid:C}");
-                sb.AppendLine($"Balance: {balance:C}");
+                sb.AppendLine($"Rate: {CurrencyService.Format(rate, prefCur)}  Total: {CurrencyService.Format(total, prefCur)}");
+                sb.AppendLine($"Paid (advance): {CurrencyService.Format(paid, prefCur)}");
+                sb.AppendLine($"Balance: {CurrencyService.Format(balance, prefCur)}");
                 TxtLines.Text = sb.ToString();
             }
             catch (Exception ex)

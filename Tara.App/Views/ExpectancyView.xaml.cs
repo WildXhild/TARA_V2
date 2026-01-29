@@ -9,13 +9,19 @@ namespace Tara.App.Views
 {
     public partial class ExpectancyView : UserControl
     {
-        private readonly ISqliteRepository _repo;
+        private ISqliteRepository? _repo;
 
         public ExpectancyView()
         {
             InitializeComponent();
-            _repo = (Application.Current?.MainWindow as MainWindow)?.Repository ?? throw new InvalidOperationException("Repository not found");
+            _repo = (Application.Current?.MainWindow as MainWindow)?.Repository;
             DpDate.SelectedDate = DateTime.Today;
+            // If repository isn't available (running tests or launched without MainWindow), avoid throwing
+            if (_repo == null)
+            {
+                IsEnabled = false;
+                return;
+            }
             LoadForDate(DateTime.Today);
         }
 
@@ -26,6 +32,7 @@ namespace Tara.App.Views
 
         private void LoadForDate(DateTime date)
         {
+            if (_repo == null) return;
             LbExpected.Items.Clear();
             var list = _repo.GetReservations().Where(r => r.CheckIn.Date == date.Date && r.Status == ReservationStatus.Booked).ToArray();
             foreach (var r in list) LbExpected.Items.Add(r);
@@ -33,6 +40,7 @@ namespace Tara.App.Views
 
         private void BtnMarkCheckIn_Click(object sender, RoutedEventArgs e)
         {
+            if (_repo == null) { MessageBox.Show("Repository unavailable."); return; }
             if (LbExpected.SelectedItem is not Reservation r) { MessageBox.Show("Select a reservation first."); return; }
             try
             {

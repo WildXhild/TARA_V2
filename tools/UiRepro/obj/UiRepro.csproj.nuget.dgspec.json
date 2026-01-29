@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "restore": {
+    "c:\\Users\\SHARBET\\Desktop\\TARA\\tools\\UiRepro\\UiRepro.csproj": {}
+  },
+  "projects": {
+    "c:\\Users\\SHARBET\\Desktop\\TARA\\tools\\UiRepro\\UiRepro.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "c:\\Users\\SHARBET\\Desktop\\TARA\\tools\\UiRepro\\UiRepro.csproj",
+        "projectName": "UiRepro",
+        "projectPath": "c:\\Users\\SHARBET\\Desktop\\TARA\\tools\\UiRepro\\UiRepro.csproj",
+        "packagesPath": "C:\\Users\\SHARBET\\.nuget\\packages\\",
+        "outputPath": "c:\\Users\\SHARBET\\Desktop\\TARA\\tools\\UiRepro\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\SHARBET\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net7.0-windows"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net7.0-windows7.0": {
+            "targetAlias": "net7.0-windows",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        }
+      },
+      "frameworks": {
+        "net7.0-windows7.0": {
+          "targetAlias": "net7.0-windows",
+          "dependencies": {
+            "FlaUI.Core": {
+              "target": "Package",
+              "version": "[4.2.0, )"
+            },
+            "FlaUI.UIA3": {
+              "target": "Package",
+              "version": "[4.2.0, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\7.0.410\\RuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

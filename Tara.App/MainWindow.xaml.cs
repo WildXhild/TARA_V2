@@ -22,11 +22,10 @@ namespace Tara.App
 
             MigrationService.EnsureDatabase(dbPath);
 
-            // Show splash
+            // Show splash (don't assign Owner before window is shown)
             try
             {
                 var splash = new SplashWindow();
-                splash.Owner = this;
                 splash.ShowDialog();
             }
             catch { }
@@ -37,7 +36,7 @@ namespace Tara.App
             var shouldPrompt = !settings.IsActivated() && (string.IsNullOrEmpty(showPrompt) || !string.Equals(showPrompt, "False", StringComparison.OrdinalIgnoreCase));
             if (shouldPrompt)
             {
-                var aw = new ActivationWindow(settings) { Owner = this };
+                var aw = new ActivationWindow(settings);
                 aw.ShowDialog();
             }
 
@@ -57,21 +56,57 @@ namespace Tara.App
 
             if (needsSetup)
             {
-                var fst = new FirstTimeSetupWindow(dbPath) { Owner = this };
+                var fst = new FirstTimeSetupWindow(dbPath);
                 fst.ShowDialog();
             }
 
             Repository = new SqliteRepository(dbPath);
 
-            // Show summary popup on startup
+            // Apply theme (creator palette or admin-provided BrandColors)
+            try { Services.ThemeService.ApplyTheme(dbPath); } catch { }
+
+            // Apply background image from property settings if provided
             try
             {
-                var summary = new Views.SummaryWindow() { Owner = this };
-                summary.ShowDialog();
+                var bgPath = Repository.GetAppSetting("BackgroundPath");
+                if (!string.IsNullOrEmpty(bgPath) && System.IO.File.Exists(bgPath))
+                {
+                    var bi = new System.Windows.Media.Imaging.BitmapImage();
+                    bi.BeginInit();
+                    bi.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                    bi.UriSource = new Uri(bgPath);
+                    bi.EndInit();
+                    this.Background = new System.Windows.Media.ImageBrush(bi) { Stretch = System.Windows.Media.Stretch.UniformToFill };
+                }
+            }
+            catch { }
+
+            // Load logo image from property settings if provided
+            // Refresh rooms board assets (logo/background) so dashboard shows any saved images
+            try
+            {
+                try
+                {
+                    var tc = this.FindName("MainTabControl") as System.Windows.Controls.TabControl;
+                    if (tc != null)
+                    {
+                        foreach (var item in tc.Items)
+                        {
+                            if (item is System.Windows.Controls.TabItem ti && ti.Content is Views.RoomsBoardView rb)
+                            {
+                                try { rb.RefreshAssets(); } catch { }
+                            }
+                        }
+                    }
+                }
+                catch { }
             }
             catch { }
 
             DataContext = new MainViewModel();
+
+            // Dispose view-model on window close to allow cleanup (unsubscribe events)
+            this.Closed += MainWindow_Closed;
 
             // If there are arrivals today, open Expectancy tab
             try
@@ -84,27 +119,35 @@ namespace Tara.App
             }
             catch { }
 
-            // Show login and hide Admin tab for non-admins
+            // Mandatory login on each app start: show LoginWindow and require success
             try
             {
                 var appSettings = new Data.SettingsService(dbPath);
-                var current = appSettings.Get("CurrentUser");
-                var role = appSettings.Get("CurrentRole");
-                if (string.IsNullOrEmpty(current) || string.IsNullOrEmpty(role))
+                var lw = new Views.LoginWindow(Repository);
+                if (lw.ShowDialog() != true)
                 {
-                    var lw = new Views.LoginWindow(Repository) { Owner = this };
-                    if (lw.ShowDialog() == true)
-                    {
-                        appSettings.Set("CurrentUser", lw.AuthenticatedUser ?? string.Empty);
-                        appSettings.Set("CurrentRole", lw.AuthenticatedRole ?? string.Empty);
-                        role = lw.AuthenticatedRole;
-                    }
+                    // if login cancelled or failed, exit application
+                    try { Application.Current.Shutdown(); } catch { }
+                    return;
                 }
-
+                // store current user/role for session (still persisted if desired)
+                try { appSettings.Set("CurrentUser", lw.AuthenticatedUser ?? string.Empty); appSettings.Set("CurrentRole", lw.AuthenticatedRole ?? string.Empty); } catch { }
+                var role = lw.AuthenticatedRole;
                 if (!string.Equals(role, "Administrator", StringComparison.OrdinalIgnoreCase))
                 {
                     try { TabAdmin.Visibility = System.Windows.Visibility.Collapsed; } catch { }
                 }
+                // Ensure the dashboard (first tab) is shown after successful login
+                try { if (MainTabControl != null) MainTabControl.SelectedIndex = 0; } catch { }
+            }
+            catch { }
+        }
+
+        private void MainWindow_Closed(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (DataContext is System.IDisposable d) d.Dispose();
             }
             catch { }
         }
@@ -146,6 +189,17 @@ namespace Tara.App
             {
                 if (MainTabControl == null) return;
                 MainTabControl.SelectedItem = TabReports;
+            }
+            catch { }
+        }
+
+        private void BtnSummary_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var summary = new Views.SummaryWindow();
+                summary.Owner = this;
+                summary.ShowDialog();
             }
             catch { }
         }

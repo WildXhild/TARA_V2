@@ -4,10 +4,13 @@ namespace Tara.App.Models
 {
     public enum ReservationStatus
     {
-        Booked,
-        CheckedIn,
-        CheckedOut,
-        Cancelled
+        Booked = 0,
+        CheckedIn = 1,
+        CheckedOut = 2,
+        Cancelled = 3,
+        Active = 4,
+        Postponed = 5,
+        NoShow = 6
     }
 
     public class Reservation

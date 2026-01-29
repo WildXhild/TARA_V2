@@ -24,11 +24,11 @@ namespace Tara.App.Views
             var reservations = _repo.GetReservations().ToArray();
             var today = DateTime.Today;
             var occupied = reservations.Count(r => r.CheckIn <= today && r.CheckOut > today && r.Status != Models.ReservationStatus.Cancelled);
-            TxtTotalRooms.Text = rooms.Length.ToString();
-            TxtOccupied.Text = occupied.ToString();
-            TxtVacant.Text = (rooms.Length - occupied).ToString();
+            if (TxtTotalRooms != null) TxtTotalRooms.Text = rooms.Length.ToString();
+            if (TxtOccupied != null) TxtOccupied.Text = occupied.ToString();
+            if (TxtVacant != null) TxtVacant.Text = (rooms.Length - occupied).ToString();
             var pct = rooms.Length == 0 ? 0 : (int)Math.Round((occupied * 100.0) / rooms.Length);
-            TxtOccupancyPct.Text = $"Occupancy: {pct}%";
+            if (TxtOccupancyPct != null) TxtOccupancyPct.Text = $"Occupancy: {pct}%";
         }
 
         private void BtnOpenDashboard_Click(object sender, RoutedEventArgs e)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -53,7 +54,20 @@ namespace Tara.App.ViewModels
         public string? GuestAddress { get => _guestAddress; set { _guestAddress = value; OnPropertyChanged(); } }
 
         private string? _discountType;
-        public string? DiscountType { get => _discountType; set { _discountType = value; OnPropertyChanged(); } }
+        public string? DiscountType { get => _discountType; set { _discountType = value; OnPropertyChanged(); OnPropertyChanged(nameof(DiscountLabel)); } }
+
+        public string DiscountLabel
+        {
+            get
+            {
+                return DiscountType switch
+                {
+                    "Flat rate" => "Flat Rate:",
+                    "Rack rate" => "Rate:",
+                    _ => "Discount %:",
+                };
+            }
+        }
 
         private decimal _discountValue;
         public decimal DiscountValue { get => _discountValue; set { _discountValue = value; OnPropertyChanged(); } }
@@ -99,8 +113,19 @@ namespace Tara.App.ViewModels
         private bool _isGuaranteed;
         public bool IsGuaranteed { get => _isGuaranteed; set { _isGuaranteed = value; OnPropertyChanged(); } }
 
+        private bool _isUnguaranteed;
+        public bool IsUnguaranteed { get => _isUnguaranteed; set { _isUnguaranteed = value; OnPropertyChanged(); } }
+
         private string _statusMessage = string.Empty;
         public string StatusMessage { get => _statusMessage; set { _statusMessage = value; OnPropertyChanged(); } }
+
+        private Tara.App.Models.ReservationStatus _selectedStatus = Tara.App.Models.ReservationStatus.Booked;
+        public Tara.App.Models.ReservationStatus SelectedStatus { get => _selectedStatus; set { _selectedStatus = value; OnPropertyChanged(); } }
+
+        private long? _editingReservationId;
+        private bool _isEditing;
+        public bool IsEditing { get => _isEditing; private set { _isEditing = value; OnPropertyChanged(); OnPropertyChanged(nameof(ButtonLabel)); } }
+        public string ButtonLabel => IsEditing ? "Update" : "Create";
 
         public ICommand CreateCommand { get; }
 
@@ -109,6 +134,29 @@ namespace Tara.App.ViewModels
             _repo = repo ?? throw new ArgumentNullException(nameof(repo));
             LoadLookups();
             CreateCommand = new RelayCommand(_ => Create());
+        }
+
+        public void SetEditingReservation(Reservation? existing)
+        {
+            if (existing == null) return;
+            try
+            {
+                _editingReservationId = existing.Id;
+                IsEditing = true;
+                // ensure form fields reflect the reservation
+                SelectedRoomId = existing.RoomId;
+                CheckIn = existing.CheckIn;
+                CheckOut = existing.CheckOut;
+                IsGuaranteed = existing.IsGuaranteed;
+                IsWalkIn = existing.IsWalkIn;
+                SelectedGuestId = existing.GuestId;
+                ReservedBy = existing.ReservedBy;
+                Comment = existing.Notes;
+                DiscountType = existing.DiscountType;
+                DiscountValue = existing.DiscountValue;
+                SelectedStatus = existing.Status;
+            }
+            catch { }
         }
 
         private void LoadGuestIntoForm(Guest? g)
@@ -152,7 +200,7 @@ namespace Tara.App.ViewModels
             try
             {
                 if (!SelectedRoomId.HasValue && string.IsNullOrWhiteSpace(RoomsCsv)) { StatusMessage = "Select Room or enter Rooms CSV"; return; }
-                if (!SelectedGuestId.HasValue) { StatusMessage = "Select Guest"; return; }
+                if (!SelectedGuestId.HasValue && string.IsNullOrWhiteSpace(GuestName) && string.IsNullOrWhiteSpace(GuestSearchText)) { StatusMessage = "Select or enter Guest"; return; }
                 if (!CheckIn.HasValue || !CheckOut.HasValue) { StatusMessage = "Select dates"; return; }
                 var cin = CheckIn.Value.Date;
                 var cout = CheckOut.Value.Date.AddDays(1);
@@ -173,9 +221,32 @@ namespace Tara.App.ViewModels
 
                 if (roomsToCreate.Count == 0) { StatusMessage = "No valid rooms found to create reservation."; return; }
 
-                // create guest if needed
+                // create or resolve guest if needed
                 long guestId;
-                if (SelectedGuestId.HasValue)
+                if (!SelectedGuestId.HasValue)
+                {
+                    var nameToUse = (GuestName ?? string.Empty).Trim();
+                    if (string.IsNullOrEmpty(nameToUse)) nameToUse = (GuestSearchText ?? string.Empty).Trim();
+                    if (!string.IsNullOrEmpty(nameToUse))
+                    {
+                        var existing = _repo.GetGuests().FirstOrDefault(g => string.Equals(g.FullName, nameToUse, StringComparison.OrdinalIgnoreCase));
+                        if (existing != null)
+                        {
+                            SelectedGuestId = existing.Id;
+                            guestId = existing.Id;
+                        }
+                        else
+                        {
+                            var nig = new Guest { FullName = nameToUse, Phone = GuestPhone, Email = null, Address = GuestAddress, DiscountType = DiscountType, DiscountValue = DiscountValue, BreakfastInclusive = BreakfastInclusive, VipHost = VipHost };
+                            guestId = _repo.CreateGuest(nig);
+                        }
+                    }
+                    else
+                    {
+                        StatusMessage = "Select or enter Guest"; return;
+                    }
+                }
+                else
                 {
                     guestId = SelectedGuestId.Value;
                     // update guest record with any edited fields
@@ -196,11 +267,90 @@ namespace Tara.App.ViewModels
                     }
                     catch { }
                 }
-                else
+
+                // If editing an existing reservation, update that reservation instead of creating new ones
+                if (_editingReservationId.HasValue)
                 {
-                    // create new guest
-                    var nig = new Guest { FullName = GuestName ?? string.Empty, Phone = GuestPhone, Email = null, Address = GuestAddress, DiscountType = DiscountType, DiscountValue = DiscountValue, BreakfastInclusive = BreakfastInclusive, VipHost = VipHost };
-                    guestId = _repo.CreateGuest(nig);
+                    try
+                    {
+                        var existing = _repo.GetReservation(_editingReservationId.Value);
+                        if (existing != null)
+                        {
+                            existing.CheckIn = cin;
+                            existing.CheckOut = cout;
+                            existing.IsWalkIn = IsWalkIn;
+                            existing.IsGuaranteed = IsGuaranteed && !IsUnguaranteed;
+                                        existing.Status = SelectedStatus;
+                            existing.GuestType = GuestType;
+                            existing.PaymentMethod = PaymentMethod;
+                            existing.BreakfastInclusive = BreakfastInclusive;
+                            existing.DiscountType = DiscountType;
+                            existing.DiscountValue = DiscountValue;
+                            existing.ReservedBy = ReservedBy ?? _repo.GetAppSetting("CurrentUser") ?? string.Empty;
+                            existing.Notes = Comment;
+                            // recompute rates for the room
+                            try
+                            {
+                                var room = _repo.GetRoomById(existing.RoomId);
+                                if (room != null)
+                                {
+                                    var cat = _repo.GetRoomCategory(room.CategoryId);
+                                    existing.BaseRate = cat?.Price ?? 0m;
+                                    if (string.Equals(DiscountType, "Flat rate", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        existing.FinalRate = DiscountValue;
+                                    }
+                                    else if (string.Equals(DiscountType, "Rack rate", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        existing.FinalRate = existing.BaseRate;
+                                    }
+                                    else
+                                    {
+                                        existing.FinalRate = existing.BaseRate * (1m - (DiscountValue / 100m));
+                                    }
+                                }
+                            }
+                            catch { }
+                            // Handle No-show: charge first night and vacate the room (set CheckOut to today so rooms grid treats it as vacated)
+                            if (existing.Status == Tara.App.Models.ReservationStatus.NoShow)
+                            {
+                                try
+                                {
+                                    // Charge first night using FinalRate or BaseRate
+                                    var amt = existing.FinalRate > 0m ? existing.FinalRate : existing.BaseRate;
+                                    var desc = $"No-show charge (first night) - Reservation {existing.BookingId ?? existing.Id.ToString()}";
+                                    // set checkout to today so room is vacated immediately
+                                    existing.CheckOut = DateTime.Today;
+                                    _repo.AddCityLedgerEntry(existing.Id, desc, amt, DateTime.UtcNow);
+                                    try
+                                    {
+                                        var cur = _repo.GetAppSetting("PreferredCurrency") ?? string.Empty;
+                                        var auditMsg = $"No-show billing applied: charged {Tara.App.Services.CurrencyService.Format(amt, cur)} for reservation {existing.BookingId ?? existing.Id.ToString()}";
+                                        _repo.AddAuditEntry(existing.Id, auditMsg, DateTime.UtcNow);
+                                        StatusMessage = "No-show billing applied and recorded.";
+                                    }
+                                    catch { }
+                                }
+                                catch { }
+                            }
+
+                            _repo.UpdateReservation(existing);
+                            StatusMessage = "Reservation updated.";
+                        }
+                        else
+                        {
+                            StatusMessage = "Reservation to update not found.";
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        StatusMessage = ex.Message;
+                    }
+
+                    // clear editing state
+                    _editingReservationId = null;
+                    IsEditing = false;
+                    return;
                 }
 
                 var bookingId = Guid.NewGuid().ToString("N");
@@ -215,8 +365,8 @@ namespace Tara.App.ViewModels
                         CheckIn = cin,
                         CheckOut = cout,
                         IsWalkIn = IsWalkIn,
-                        IsGuaranteed = IsGuaranteed,
-                        Status = ReservationStatus.Booked,
+                        IsGuaranteed = IsGuaranteed && !IsUnguaranteed,
+                        Status = SelectedStatus,
                         GuestType = GuestType,
                         PaymentMethod = PaymentMethod,
                         BreakfastInclusive = BreakfastInclusive,
@@ -234,7 +384,18 @@ namespace Tara.App.ViewModels
                         {
                             var cat = _repo.GetRoomCategory(room.CategoryId);
                             rr.BaseRate = cat?.Price ?? 0m;
-                            rr.FinalRate = rr.BaseRate * (1m - (DiscountValue / 100m));
+                            if (string.Equals(DiscountType, "Flat rate", StringComparison.OrdinalIgnoreCase))
+                            {
+                                rr.FinalRate = DiscountValue;
+                            }
+                            else if (string.Equals(DiscountType, "Rack rate", StringComparison.OrdinalIgnoreCase))
+                            {
+                                rr.FinalRate = rr.BaseRate;
+                            }
+                            else
+                            {
+                                rr.FinalRate = rr.BaseRate * (1m - (DiscountValue / 100m));
+                            }
                         }
                     }
                     catch { }

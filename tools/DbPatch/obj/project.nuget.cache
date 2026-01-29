@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "dgSpecHash": "e8UPmfMBpHKiWEelmJXPgd2BPSqaXJthMAjAv1ujOEo1l6UbudFempzbcQ/mZU/+erLY1shM5qAH8coD7cq/9A==",
+  "success": true,
+  "projectFilePath": "C:\\Users\\SHARBET\\Desktop\\TARA\\tools\\DbPatch\\DbPatch.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\SHARBET\\.nuget\\packages\\microsoft.data.sqlite\\7.0.0\\microsoft.data.sqlite.7.0.0.nupkg.sha512",
+    "C:\\Users\\SHARBET\\.nuget\\packages\\microsoft.data.sqlite.core\\7.0.0\\microsoft.data.sqlite.core.7.0.0.nupkg.sha512",
+    "C:\\Users\\SHARBET\\.nuget\\packages\\sqlitepclraw.bundle_e_sqlite3\\2.1.2\\sqlitepclraw.bundle_e_sqlite3.2.1.2.nupkg.sha512",
+    "C:\\Users\\SHARBET\\.nuget\\packages\\sqlitepclraw.core\\2.1.2\\sqlitepclraw.core.2.1.2.nupkg.sha512",
+    "C:\\Users\\SHARBET\\.nuget\\packages\\sqlitepclraw.lib.e_sqlite3\\2.1.2\\sqlitepclraw.lib.e_sqlite3.2.1.2.nupkg.sha512",
+    "C:\\Users\\SHARBET\\.nuget\\packages\\sqlitepclraw.provider.e_sqlite3\\2.1.2\\sqlitepclraw.provider.e_sqlite3.2.1.2.nupkg.sha512",
+    "C:\\Users\\SHARBET\\.nuget\\packages\\system.memory\\4.5.3\\system.memory.4.5.3.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -4,14 +4,14 @@
     "C:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.Tests\\Tara.Tests.csproj": {}
   },
   "projects": {
-    "C:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj": {
+    "c:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj",
+        "projectUniqueName": "c:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj",
         "projectName": "Tara.App",
-        "projectPath": "C:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj",
+        "projectPath": "c:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj",
         "packagesPath": "C:\\Users\\SHARBET\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\obj\\",
+        "outputPath": "c:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\SHARBET\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -96,8 +96,8 @@
           "net7.0-windows7.0": {
             "targetAlias": "net7.0-windows",
             "projectReferences": {
-              "C:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj": {
-                "projectPath": "C:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj"
+              "c:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj": {
+                "projectPath": "c:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj"
               }
             }
           }

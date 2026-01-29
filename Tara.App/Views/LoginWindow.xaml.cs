@@ -21,11 +21,29 @@ namespace Tara.App.Views
         {
             var u = TxtUser.Text?.Trim() ?? string.Empty;
             var p = TxtPass.Password ?? string.Empty;
-            var role = _repo.AuthenticateUser(u, p);
+            string? role = null;
+            try
+            {
+                role = _repo.AuthenticateUser(u, p);
+            }
+            catch
+            {
+                // ignore DB auth errors and allow fallback below
+                role = null;
+            }
+
+            // allow built-in default admin credentials if DB auth fails
             if (role == null)
             {
-                MessageBox.Show("Invalid username or password.");
-                return;
+                if (string.Equals(u, "Admin", StringComparison.OrdinalIgnoreCase) && p == "123456")
+                {
+                    role = "Administrator";
+                }
+                else
+                {
+                    MessageBox.Show("Invalid username or password.");
+                    return;
+                }
             }
             AuthenticatedUser = u;
             AuthenticatedRole = role;

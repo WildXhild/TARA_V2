@@ -32,8 +32,8 @@ namespace Tara.App.Views
 
         private void CbReportType_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            var sel = (CbReportType.SelectedItem as ComboBoxItem)?.Content?.ToString();
-            DpDate.Visibility = sel == "Daily Expected Occupancy" ? Visibility.Visible : Visibility.Collapsed;
+            var sel = (CbReportType?.SelectedItem as ComboBoxItem)?.Content?.ToString();
+            if (DpDate != null) DpDate.Visibility = sel == "Daily Expected Occupancy" ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async void BtnPreview_Click(object sender, RoutedEventArgs e)
@@ -42,7 +42,14 @@ namespace Tara.App.Views
             {
                 await EnsureWebViewInitialized();
                 var html = GenerateHtmlPreview();
-                WvPreview.CoreWebView2.NavigateToString(html);
+                if (WvPreview?.CoreWebView2 != null)
+                {
+                    WvPreview.CoreWebView2.NavigateToString(html);
+                }
+                else
+                {
+                    MessageBox.Show("Preview control not ready.");
+                }
             }
             catch (Exception ex)
             {
@@ -52,17 +59,20 @@ namespace Tara.App.Views
 
         private string GenerateHtmlPreview()
         {
-            var sel = (CbReportType.SelectedItem as ComboBoxItem)?.Content?.ToString();
+            var sel = (CbReportType?.SelectedItem as ComboBoxItem)?.Content?.ToString();
             var sb = new StringBuilder();
             sb.Append("<html><head><meta charset=\"utf-8\"><style>body{font-family:Segoe UI,Arial;}table{border-collapse:collapse;width:100%;}td,th{border:1px solid #ddd;padding:6px;}th{background:#f3f3f3}</style></head><body>");
             sb.Append($"<h2>{sel}</h2>");
-
-            if (sel == "Daily Expected Occupancy")
+            if (_repo == null)
             {
-                var date = DpDate.SelectedDate ?? DateTime.Today;
+                sb.Append("<p><em>Repository not initialized</em></p>");
+            }
+            else if (sel == "Daily Expected Occupancy")
+            {
+                var date = DpDate?.SelectedDate ?? DateTime.Today;
                 sb.Append($"<p>Date: {date:d}</p>");
-                    var repo = _repo ?? throw new InvalidOperationException("Repository not initialized");
-                    var reservations = repo.GetReservations().Where(r => r.CheckIn < date.AddDays(1) && r.CheckOut > date).ToArray();
+                var repo = _repo;
+                var reservations = repo.GetReservations().Where(r => r.CheckIn < date.AddDays(1) && r.CheckOut > date).ToArray();
                 sb.Append("<table><tr><th>Res#</th><th>Room</th><th>Guest</th><th>Dates</th><th>Status</th></tr>");
                 foreach (var r in reservations)
                 {
@@ -72,7 +82,7 @@ namespace Tara.App.Views
             }
             else
             {
-                var repo = _repo ?? throw new InvalidOperationException("Repository not initialized");
+                var repo = _repo;
                 var reservations = repo.GetReservations().Where(r => r.Status == Tara.App.Models.ReservationStatus.CheckedIn).ToArray();
                 sb.Append($"<p>Checked-in guests: {reservations.Length}</p>");
                 sb.Append("<table><tr><th>Res#</th><th>Room</th><th>Guest</th><th>Dates</th></tr>");
@@ -89,6 +99,7 @@ namespace Tara.App.Views
 
         private async Task EnsureWebViewInitialized()
         {
+            if (WvPreview == null) throw new InvalidOperationException("Preview control not available");
             if (WvPreview.CoreWebView2 != null) return;
             await WvPreview.EnsureCoreWebView2Async();
         }
@@ -97,7 +108,8 @@ namespace Tara.App.Views
         {
             try
             {
-                var repo = _repo ?? throw new InvalidOperationException("Repository not initialized");
+                var repo = _repo;
+                if (repo == null) { MessageBox.Show("Repository not initialized"); return; }
                 var svc = new ReportService(repo);
                 var sel = (CbReportType.SelectedItem as ComboBoxItem)?.Content?.ToString();
                 if (sel == "Daily Expected Occupancy")

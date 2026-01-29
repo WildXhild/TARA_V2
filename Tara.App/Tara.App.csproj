@@ -14,4 +14,9 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.1343.22" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Embed Images folder resources so pack URIs can load them -->
+    <Resource Include="Images\**\*" />
+  </ItemGroup>
+
 </Project>

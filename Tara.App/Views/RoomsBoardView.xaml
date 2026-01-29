@@ -5,12 +5,43 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
              Height="Auto" Width="Auto">
-    <Grid Margin="6">
-        <StackPanel>
-            <TextBlock Text="Dashboard - Rooms Board" FontWeight="Bold" FontSize="16" Margin="0,0,0,8" />
-            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                <WrapPanel Name="TilesHost" IsItemsHost="False" />
-            </ScrollViewer>
+    <Grid x:Name="RootGrid" Margin="6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,4,0,8">
+            <Image Name="ImgBoardLogo" Width="200" Height="80" Stretch="Uniform" Visibility="Collapsed" />
+            <Border Background="#CCFFFFFF" CornerRadius="6" Padding="6" Margin="0,8,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Name="LegendPanel">
+                    <StackPanel Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center">
+                        <Border Width="18" Height="12" Background="#007BFF" CornerRadius="2" Margin="0,0,6,0" />
+                        <TextBlock Text="Occupied" VerticalAlignment="Center" Foreground="{DynamicResource BrandDarkBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center">
+                        <Border Width="18" Height="12" Background="#28A745" CornerRadius="2" Margin="0,0,6,0" />
+                        <TextBlock Text="Guaranteed" VerticalAlignment="Center" Foreground="{DynamicResource BrandDarkBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center">
+                        <Border Width="18" Height="12" Background="#FFC107" CornerRadius="2" Margin="0,0,6,0" />
+                        <TextBlock Text="Unguaranteed" VerticalAlignment="Center" Foreground="{DynamicResource BrandDarkBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center">
+                        <Border Width="18" Height="12" Background="#DC3545" CornerRadius="2" Margin="0,0,6,0" />
+                        <TextBlock Text="Unreserved" VerticalAlignment="Center" Foreground="{DynamicResource BrandDarkBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
         </StackPanel>
+        <Grid Grid.Row="1" x:Name="ContentGrid">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <!-- Dashboard caption removed per request -->
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <WrapPanel Name="TilesHost" IsItemsHost="False" HorizontalAlignment="Center" Margin="6" />
+            </ScrollViewer>
+        </Grid>
     </Grid>
 </UserControl>

@@ -1,0 +1,106 @@
+<UserControl x:Class="Tara.App.Views.GuestReservationsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Height="Auto" Width="Auto">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <!-- LEFT PANE: Guest List and Guest Detail -->
+        <StackPanel Grid.Column="0">
+            <!-- Guest Search and simplified Sort/Filter -->
+            <StackPanel Orientation="Vertical" Margin="0,0,0,8">
+                <TextBlock Text="Search &amp; Filter" FontWeight="Bold" FontSize="12" Margin="0,0,0,4" />
+                <TextBox Name="TbGuestSearch" Height="28" Margin="0,0,0,4" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Name="BtnSortCycle" Content="Sort: Name" Width="120" Margin="0,0,8,0" />
+                    <Button Name="BtnFilterCycle" Content="Filter: All" Width="120" Margin="0,0,8,0" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock VerticalAlignment="Center" Margin="0,0,6,0">Range:</TextBlock>
+                        <DatePicker Name="DpRangeStart" Width="110" />
+                        <DatePicker Name="DpRangeEnd" Width="110" Margin="6,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock Name="TbActiveFilter" Margin="0,6,0,0" FontStyle="Italic" Foreground="Gray" Text="Filter: All · Range: (none)" />
+            </StackPanel>
+            <!-- Guest List -->
+            <TextBlock Text="Guests" FontWeight="Bold" FontSize="12" Margin="0,0,0,4" />
+            <ListBox Name="LbGuests" DisplayMemberPath="FullName" Height="280" SelectionChanged="LbGuests_SelectionChanged" />
+            <!-- Guest Detail Panel (shown when guest selected) -->
+            <Border Name="GuestDetailBorder" BorderThickness="1" BorderBrush="LightGray" Margin="0,8,0,0" Padding="8" Background="#F5F5F5" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="Guest Details" FontWeight="Bold" FontSize="11" Margin="0,0,0,6" />
+                    <TextBlock Margin="0,2,0,0">
+                        <Run Text="Name: " FontWeight="Bold" /><Run Name="DetailName" />
+                    </TextBlock>
+                    <TextBlock Margin="0,2,0,0">
+                        <Run Text="Phone: " FontWeight="Bold" /><Run Name="DetailPhone" />
+                    </TextBlock>
+                    <TextBlock Margin="0,2,0,0">
+                        <Run Text="Address: " FontWeight="Bold" /><Run Name="DetailAddress" />
+                    </TextBlock>
+                    <TextBlock Margin="0,2,0,0">
+                        <Run Text="VIP Host: " FontWeight="Bold" /><Run Name="DetailVipHost" />
+                    </TextBlock>
+                    <TextBlock Margin="0,2,0,0">
+                        <Run Text="Breakfast: " FontWeight="Bold" /><Run Name="DetailBreakfast" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+        <!-- RIGHT PANE: Reservations for Selected Guest -->
+        <StackPanel Grid.Column="1" Margin="8,0,0,0">
+            <TextBlock Text="Reservations" FontWeight="Bold" FontSize="12" Margin="0,0,0,4" />
+            <ListView Name="LvGuestReservations" Height="200" SelectionChanged="LvGuestReservations_SelectionChanged">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Res#" DisplayMemberBinding="{Binding Id}" Width="50" />
+                        <GridViewColumn Header="Room(s)" DisplayMemberBinding="{Binding RoomNumbers}" Width="100" />
+                        <GridViewColumn Header="Check-in" DisplayMemberBinding="{Binding CheckInDisplay}" Width="100" />
+                        <GridViewColumn Header="Check-out" DisplayMemberBinding="{Binding CheckOutDisplay}" Width="100" />
+                        <GridViewColumn Header="Total" DisplayMemberBinding="{Binding TotalFormatted}" Width="70" TextBlock.TextAlignment="Right" />
+                        <GridViewColumn Header="Advance" DisplayMemberBinding="{Binding AdvanceFormatted}" Width="70" TextBlock.TextAlignment="Right" />
+                        <GridViewColumn Header="Balance" DisplayMemberBinding="{Binding BalanceFormatted}" Width="70" TextBlock.TextAlignment="Right" />
+                        <GridViewColumn Header="Status" DisplayMemberBinding="{Binding Status}" Width="80" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+            <!-- Booking / Group Details (shown when a booking/row selected) -->
+            <Border Name="BookingDetailBorder" BorderThickness="1" BorderBrush="LightGray" Margin="0,4,0,0" Padding="8" Background="#FAFAFA" Visibility="Collapsed">
+                <Border.Resources>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="Black" />
+                    </Style>
+                </Border.Resources>
+                <StackPanel Orientation="Vertical">
+                    <TextBlock Text="Booking Details" FontWeight="Bold" FontSize="11" Margin="0,0,0,6" />
+                    <TextBlock Margin="0,2,0,0"><Run Text="Booking: " FontWeight="Bold" /><Run Name="BookingIdRun" /></TextBlock>
+                    <TextBlock Margin="0,2,0,0"><Run Text="Rooms: " FontWeight="Bold" /><Run Name="BookingRoomsRun" /></TextBlock>
+                    <TextBlock Margin="0,2,0,0"><Run Text="Dates: " FontWeight="Bold" /><Run Name="BookingDatesRun" /></TextBlock>
+                    <TextBlock Margin="0,2,0,0"><Run Text="Total: " FontWeight="Bold" /><Run Name="BookingTotalRun" /></TextBlock>
+                    <TextBlock Margin="0,2,0,0"><Run Text="Advance: " FontWeight="Bold" /><Run Name="BookingAdvanceRun" /></TextBlock>
+                    <TextBlock Margin="0,2,0,0"><Run Text="Balance: " FontWeight="Bold" /><Run Name="BookingBalanceRun" /></TextBlock>
+                    <TextBlock Margin="0,2,0,0"><Run Text="Status: " FontWeight="Bold" /><Run Name="BookingStatusRun" /></TextBlock>
+                    <TextBlock Margin="0,6,0,0" FontWeight="Bold">Recent Payments</TextBlock>
+                    <ListBox Name="BookingLedgerList" Height="120" Margin="0,4,0,0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding TransactionDate, StringFormat={}{0:g}}" Width="140" />
+                                    <TextBlock Text=" - " />
+                                    <TextBlock Text="{Binding Description}" Width="200" />
+                                    <TextBlock Text=" - " />
+                                    <TextBlock Text="{Binding AmountFormatted}" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <!-- Host for full reservation detail UI (injected dynamically) -->
+                    <ContentControl Name="ReservationDetailHost" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+            <TextBlock Name="TbActionStatus" Margin="8,6,0,0" Foreground="Green" />
+        </StackPanel>
+    </Grid>
+</UserControl>

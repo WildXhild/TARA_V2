@@ -121,11 +121,12 @@ namespace Tara.Tests.UI
                 var room = repo.GetRooms().FirstOrDefault();
                 if (room == null)
                 {
-                        // create a category + room if none exist
-                        var catId = repo.AddRoomCategory("UIT", "UI test cat", 100m);
-                        repo.AddRoomsToCategory(catId, new[] { "999" });
-                        room = repo.GetRoomsByCategory(catId).FirstOrDefault();
+                    // create a category + room if none exist
+                    var catId = repo.AddRoomCategory("UIT", "UI test cat", 100m);
+                    repo.AddRoomsToCategory(catId, new[] { "999" });
+                    room = repo.GetRoomsByCategory(catId).FirstOrDefault();
                 }
+                if (room == null) throw new InvalidOperationException("Failed to create or find a room for UI test.");
                 var r = new Reservation
                 {
                     BookingId = bookingId,

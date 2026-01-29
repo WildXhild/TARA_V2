@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
              Height="600" Width="800">
-    <Grid Margin="8">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+        <Grid Margin="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -22,5 +23,6 @@
         <Border Grid.Row="1" BorderBrush="#FFCCCCCC" BorderThickness="1" Margin="0,8,0,0">
             <wv2:WebView2 Name="WvPreview" />
         </Border>
-    </Grid>
+        </Grid>
+    </ScrollViewer>
 </UserControl>

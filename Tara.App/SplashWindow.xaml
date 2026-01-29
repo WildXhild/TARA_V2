@@ -5,6 +5,7 @@
     <Border Background="White" CornerRadius="8" Padding="16" BorderBrush="#FFD0D0D0" BorderThickness="1">
         <Grid>
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Image Name="ImgLogo" Width="240" Height="96" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,8" />
                 <TextBlock Text="DeanByD'zyne" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center"/>
                 <TextBlock Text="Daniel Isamon" FontSize="14" HorizontalAlignment="Center" Margin="0,8,0,0"/>
                 <TextBlock Text="TARA — Reservation System" FontSize="12" HorizontalAlignment="Center" Margin="0,16,0,0"/>

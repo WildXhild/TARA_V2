@@ -4,17 +4,17 @@
 winexe
 C#
 .cs
-C:\Users\SHARBET\Desktop\TARA\src\Tara.App\obj\Debug\net7.0-windows\
+c:\Users\SHARBET\Desktop\TARA\src\Tara.App\obj\Debug\net7.0-windows\
 Tara.App
 none
 false
 TRACE;DEBUG;NET;NET7_0;NETCOREAPP
-C:\Users\SHARBET\Desktop\TARA\src\Tara.App\App.xaml
-19217254829
+c:\Users\SHARBET\Desktop\TARA\src\Tara.App\App.xaml
+20-2064910954
 3-585516163
-36-1325070864
+431277648344
 209365026008
-ActivationWindow.xaml;Controls\HighlightedTextBlock.xaml;FirstTimeSetupWindow.xaml;MainWindow.xaml;SplashWindow.xaml;Views\AdminView.xaml;Views\CalendarBookingView.xaml;Views\CheckInReceiptWindow.xaml;Views\ConfirmCheckoutWindow.xaml;Views\ExpectancyView.xaml;Views\InvoicePreviewWindow.xaml;Views\LoginWindow.xaml;Views\OccupancyGridView.xaml;Views\ReportsView.xaml;Views\ReservationCreateView.xaml;Views\ReservationDetailView.xaml;Views\ReservationsView.xaml;Views\RoomsBoardView.xaml;Views\SummaryWindow.xaml;
+ActivationWindow.xaml;Controls\HighlightedTextBlock.xaml;FirstTimeSetupWindow.xaml;MainWindow.xaml;SplashWindow.xaml;Views\AdminView.xaml;Views\CalendarBookingView.xaml;Views\CheckInReceiptWindow.xaml;Views\ConfirmCheckoutWindow.xaml;Views\ExpectancyView.xaml;Views\GuestReservationsView.xaml;Views\InvoicePreviewWindow.xaml;Views\LoginWindow.xaml;Views\OccupancyGridView.xaml;Views\ReportsView.xaml;Views\ReservationCreateView.xaml;Views\ReservationDetailView.xaml;Views\ReservationsView.xaml;Views\RoomsBoardView.xaml;Views\SummaryWindow.xaml;
 
 False
 

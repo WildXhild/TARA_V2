@@ -1,0 +1,6 @@
+﻿clrstack
+clrstack -a
+threads
+dumpheap -stat
+!pe
+exit

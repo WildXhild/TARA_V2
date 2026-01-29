@@ -6866,8 +6866,8 @@
         "net7.0-windows7.0": {
           "targetAlias": "net7.0-windows",
           "projectReferences": {
-            "C:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj": {
-              "projectPath": "C:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj"
+            "c:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj": {
+              "projectPath": "c:\\Users\\SHARBET\\Desktop\\TARA\\src\\Tara.App\\Tara.App.csproj"
             }
           }
         }
